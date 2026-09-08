@@ -1,0 +1,6 @@
+ref-*/
+
+.DS_Store
+*.log
+.cache/
+tmp/
