@@ -25,6 +25,28 @@ git clone https://github.com/Zepyhr-f/zephyr-skills.git
 cd zephyr-skills
 ```
 
+Install into every supported global host:
+
+```bash
+./install.sh
+```
+
+Install one host:
+
+```bash
+./install.sh codex
+./install.sh claude
+./install.sh antigravity
+./install.sh deepcode
+```
+
+Install into the current project instead of global user folders:
+
+```bash
+./install.sh --project
+./install.sh claude --project
+```
+
 ### Codex / ChatGPT Desktop
 
 For personal use across projects:
