@@ -39,20 +39,11 @@ mkdir -p "$GLOBAL_HOME" "$GLOBAL_PROJECT"
 
 run_in_project "$GLOBAL_HOME" "$GLOBAL_PROJECT"
 
-assert_file "$GLOBAL_HOME/.agents/skills/requirement-normalizer/SKILL.md"
-assert_file "$GLOBAL_HOME/.claude/skills/code-reviewer/SKILL.md"
-assert_file "$GLOBAL_HOME/.gemini/config/skills/test-designer/SKILL.md"
-assert_no_file "$GLOBAL_PROJECT/.agents/skills/requirement-normalizer/SKILL.md"
-
-CLAUDE_HOME="$TMP_DIR/home-claude"
-CLAUDE_PROJECT="$TMP_DIR/project-claude"
-mkdir -p "$CLAUDE_HOME" "$CLAUDE_PROJECT"
-
-run_in_project "$CLAUDE_HOME" "$CLAUDE_PROJECT" claude
-
-assert_file "$CLAUDE_HOME/.claude/skills/verification/SKILL.md"
-assert_no_file "$CLAUDE_HOME/.agents/skills/verification/SKILL.md"
-assert_no_file "$CLAUDE_HOME/.gemini/config/skills/verification/SKILL.md"
+assert_file "$GLOBAL_HOME/.zephyr-prompts/prompts/01-requirement-normalizer.md"
+assert_file "$GLOBAL_HOME/.zephyr-prompts/prompts/06-reviewer.md"
+assert_file "$GLOBAL_HOME/.zephyr-prompts/templates/SPEC.md"
+assert_file "$GLOBAL_HOME/.zephyr-prompts/docs/protocol.md"
+assert_no_file "$GLOBAL_PROJECT/.zephyr-prompts/prompts/01-requirement-normalizer.md"
 
 PROJECT_HOME="$TMP_DIR/home-project"
 PROJECT_DIR="$TMP_DIR/project-mode"
@@ -60,17 +51,16 @@ mkdir -p "$PROJECT_HOME" "$PROJECT_DIR"
 
 run_in_project "$PROJECT_HOME" "$PROJECT_DIR" --project
 
-assert_file "$PROJECT_DIR/.agents/skills/task-decomposer/SKILL.md"
-assert_file "$PROJECT_DIR/.claude/skills/task-decomposer/SKILL.md"
-assert_file "$PROJECT_DIR/.deepcode/skills/task-decomposer/SKILL.md"
-assert_no_file "$PROJECT_HOME/.agents/skills/task-decomposer/SKILL.md"
+assert_file "$PROJECT_DIR/.zephyr-prompts/prompts/02-task-decomposer.md"
+assert_file "$PROJECT_DIR/.zephyr-prompts/templates/TASKS.md"
+assert_no_file "$PROJECT_HOME/.zephyr-prompts/prompts/02-task-decomposer.md"
 
 BAD_HOME="$TMP_DIR/home-bad"
 BAD_PROJECT="$TMP_DIR/project-bad"
 mkdir -p "$BAD_HOME" "$BAD_PROJECT"
 
 if run_in_project "$BAD_HOME" "$BAD_PROJECT" unknown >/dev/null 2>&1; then
-  fail "unknown target should fail"
+  fail "unknown option should fail"
 fi
 
 printf 'install.sh tests passed\n'
