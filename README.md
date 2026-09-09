@@ -1,4 +1,4 @@
-# z-skills MVP
+# zephyr-prompts MVP
 
 A compact Skill pack for the AI-assisted development lifecycle:
 
@@ -21,8 +21,8 @@ See [docs/skill-conventions.md](docs/skill-conventions.md) for the shared contra
 Clone this repository, then copy the Skill folders into the directory used by your agent host:
 
 ```bash
-git clone https://github.com/Zepyhr-f/zephyr-skills.git
-cd zephyr-skills
+git clone https://github.com/Zepyhr-f/zephyr-prompts.git
+cd zephyr-prompts
 ```
 
 Install into every supported global host:
@@ -131,7 +131,7 @@ Add `.codex-plugin/plugin.json`:
 
 ```json
 {
-  "name": "zephyr-skills",
+  "name": "zephyr-prompts",
   "version": "0.1.0",
   "description": "MVP software engineering workflow skills: define, plan, test, verify, and review.",
   "skills": "./skills/"
@@ -147,7 +147,7 @@ Add `plugin.json` at the repository root:
 ```json
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "name": "zephyr-skills",
+  "name": "zephyr-prompts",
   "description": "MVP software engineering workflow skills."
 }
 ```
@@ -155,7 +155,7 @@ Add `plugin.json` at the repository root:
 Then install the local plugin:
 
 ```bash
-agy plugin install /path/to/zephyr-skills
+agy plugin install /path/to/zephyr-prompts
 ```
 
 ### Claude Code Plugin / Marketplace
