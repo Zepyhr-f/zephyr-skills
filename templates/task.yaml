@@ -1,0 +1,8 @@
+id: YYYY-MM-DD-short-slug
+title: Task title
+status: draft
+current_phase: intake
+created_at: YYYY-MM-DD
+updated_at: YYYY-MM-DD
+routing_policy: balanced
+

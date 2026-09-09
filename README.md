@@ -1,11 +1,11 @@
 # zephyr-prompts MVP
 
-A lightweight prompt protocol for multi-model software development.
+A lightweight prompt protocol for taking one AI-assisted requirement from raw user request to final handoff across different models and agents.
 
-The project is intentionally simple: prompts guide each phase, templates define the shared context files, and the files carry task state across different agents or models.
+The project is intentionally simple: prompts guide each phase, templates define the shared context files, and those files carry task state across model boundaries.
 
 ```text
-Define -> Plan -> Test Design -> Implement -> Verify -> Review
+Request -> Define -> Route -> Plan -> Test -> Implement -> Verify -> Review -> Handoff
 ```
 
 ## Why
@@ -22,37 +22,119 @@ Models will keep improving. The durable value here is not a thick instruction la
 
 ```text
 prompts/
-  01-requirement-normalizer.md
-  02-task-decomposer.md
-  03-test-designer.md
-  04-implementer.md
-  05-verifier.md
-  06-reviewer.md
+  01-intake.md
+  02-requirement-normalizer.md
+  03-router.md
+  04-task-decomposer.md
+  05-test-designer.md
+  06-implementer.md
+  07-verifier.md
+  08-reviewer-finalizer.md
 
 templates/
+  .gitignore
+  task.yaml
+  REQUEST.md
+  STATE.md
   SPEC.md
+  ROUTING.md
+  CHANGE_REQUESTS.md
+  DECISIONS.md
+  ARTIFACTS.md
+  REVISION_LOG.md
   TASKS.md
   TEST_PLAN.md
-  IMPLEMENTATION_LOG.md
   VERIFY.md
   REVIEW.md
+  FINAL_HANDOFF.md
+  tasks/TASK.md
+  tests/TASK.md
+  implementation/IMPLEMENTATION_LOG.md
+  implementation/TASK.md
+  verification/TASK.md
+artifacts/.gitkeep
 
 docs/
   protocol.md
 ```
 
+## Task Directory
+
+Every requirement gets its own context directory:
+
+```text
+.zephyr/tasks/YYYY-MM-DD-short-slug/
+```
+
+Example:
+
+```text
+.zephyr/tasks/2026-09-09-agent-routing/
+```
+
+This keeps multiple requirements separate and lets different agents work from durable files rather than prior chat.
+
 ## Phase Contract
 
-| Phase | Prompt | Output file |
+| Phase | Prompt | Output |
 |---|---|---|
-| Define | `prompts/01-requirement-normalizer.md` | `SPEC.md` |
-| Plan | `prompts/02-task-decomposer.md` | `TASKS.md` |
-| Test Design | `prompts/03-test-designer.md` | `TEST_PLAN.md` |
-| Implement | `prompts/04-implementer.md` | `IMPLEMENTATION_LOG.md` |
-| Verify | `prompts/05-verifier.md` | `VERIFY.md` |
-| Review | `prompts/06-reviewer.md` | `REVIEW.md` |
+| Intake | `prompts/01-intake.md` | `REQUEST.md`, `task.yaml`, `STATE.md` |
+| Define | `prompts/02-requirement-normalizer.md` | `SPEC.md` |
+| Route | `prompts/03-router.md` | `ROUTING.md` |
+| Plan | `prompts/04-task-decomposer.md` | `TASKS.md`, `tasks/Txxx.md` |
+| Test Design | `prompts/05-test-designer.md` | `TEST_PLAN.md`, `tests/Txxx.md` |
+| Implement | `prompts/06-implementer.md` | code/tests, `implementation/Txxx.md`, `implementation/IMPLEMENTATION_LOG.md` |
+| Verify | `prompts/07-verifier.md` | `verification/Txxx.md`, `VERIFY.md` |
+| Review + Finalize | `prompts/08-reviewer-finalizer.md` | `REVIEW.md`, `FINAL_HANDOFF.md` |
 
 See [docs/protocol.md](docs/protocol.md) for the full handoff rules.
+
+## Core Files
+
+```text
+task.yaml                    Machine-readable task index
+.gitignore                   Keeps large or sensitive artifacts out of Git
+STATE.md                     Current phase, blockers, and next action
+REQUEST.md                   Original user request
+SPEC.md                      Normalized requirement and acceptance criteria
+ROUTING.md                   Model/tool routing and independence rules
+CHANGE_REQUESTS.md           Downstream requests to revise upstream files
+DECISIONS.md                 Cross-phase decisions
+ARTIFACTS.md                 Index of generated evidence and artifacts
+REVISION_LOG.md              Rework and rollback history
+TASKS.md                     Global task graph
+tasks/Txxx.md                Single task package
+TEST_PLAN.md                 Global test strategy
+tests/Txxx.md                Single task test design
+implementation/Txxx.md       Single task implementation record
+implementation/IMPLEMENTATION_LOG.md
+                             Global implementation index
+verification/Txxx.md         Single task verification evidence
+VERIFY.md                    Global verification verdict
+REVIEW.md                    Review verdict or draft findings
+FINAL_HANDOFF.md             Final completion handoff
+```
+
+## Decoupling Rules
+
+Every `tasks/Txxx.md` must include:
+
+- `Context Package`: exact files the task agent should read.
+- `File Ownership`: writable, read-only, and shared files.
+- `Parallelization`: whether the task can run independently.
+
+Downstream phases must not silently rewrite upstream-owned files. If a later phase finds a problem in an earlier file, it writes `CHANGE_REQUESTS.md`, updates `STATE.md`, and routes the task back to the owner phase.
+
+## Completion Gate
+
+`FINAL_HANDOFF.md` can be generated only when:
+
+- `SPEC.md` status is `approved` or `assumed-approved`;
+- no open blocking change request remains;
+- all tasks are complete;
+- required tests passed or were explicitly waived;
+- `VERIFY.md` status is `pass`;
+- `REVIEW.md` status is `approve`.
 
 ## Quick Install
 
@@ -87,35 +169,16 @@ This copies the protocol bundle to:
 ./.zephyr-prompts
 ```
 
-## How To Use
+## Manual Use
 
-For a new task, copy the templates into the target repository root:
+For a new task, create a task directory and copy the templates into it:
 
 ```bash
-cp templates/*.md /path/to/project/
+mkdir -p .zephyr/tasks/2026-09-09-agent-routing
+cp -R templates/. .zephyr/tasks/2026-09-09-agent-routing/
 ```
 
-Then run the phases with whichever model or agent you want:
-
-```text
-1. Give prompts/01-requirement-normalizer.md to the define model.
-   It writes SPEC.md.
-
-2. Give prompts/02-task-decomposer.md to the planning model.
-   It reads SPEC.md and writes TASKS.md.
-
-3. Give prompts/03-test-designer.md to the test-design model.
-   It reads SPEC.md and TASKS.md, then writes TEST_PLAN.md.
-
-4. Give prompts/04-implementer.md to the coding model.
-   It reads SPEC.md, TASKS.md, and TEST_PLAN.md, then updates code and IMPLEMENTATION_LOG.md.
-
-5. Give prompts/05-verifier.md to an independent verification model.
-   It reads the context files and writes VERIFY.md.
-
-6. Give prompts/06-reviewer.md to the review model.
-   It reads all context files plus the diff, then writes REVIEW.md.
-```
+Then run the phase prompts with whichever model or agent you want.
 
 ## Model Routing
 
@@ -123,6 +186,7 @@ The protocol does not require specific model names. A typical routing shape is:
 
 ```text
 Define       -> strongest reasoning model
+Route        -> planning/reasoning model
 Plan         -> planning/reasoning model
 Test Design  -> careful reasoning model
 Implement    -> coding model
@@ -130,11 +194,22 @@ Verify       -> independent reasoning model
 Review       -> strongest reviewer model
 ```
 
-The important part is that every model reads and writes the same files.
+Verify and Review should use a different model/tool from Implement when possible. If not possible, record the exception in `ROUTING.md`.
+
+## Git Policy
+
+Default: commit task context files so the task can move across machines, branches, agents, and reviewers.
+
+Recommended ignore rule for target projects:
+
+```gitignore
+.zephyr/tasks/*/artifacts/*
+!.zephyr/tasks/*/artifacts/.gitkeep
+```
 
 ## Not Included
 
-- No thick custom instruction packages.
+- No heavy agent framework.
 - No persona layer.
 - No agent-specific command wrappers.
 - No npm package yet.
